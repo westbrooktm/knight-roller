@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knight Roller — Mythic Bastionland</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Crimson Text', Georgia, serif; background: #0e1117; }
+        .font-display { font-family: 'Cinzel', serif; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .fade-up { animation: fadeUp 0.45s ease-out forwards; }
+
+        .parchment {
+            background: linear-gradient(160deg, #fefce8 0%, #fef3c7 55%, #fde68a1a 100%);
+            box-shadow: 0 24px 64px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.55);
+        }
+
+        .divider {
+            display: flex; align-items: center; gap: 0.75rem; color: #92400e66;
+        }
+        .divider::before, .divider::after {
+            content: ''; flex: 1; height: 1px;
+            background: linear-gradient(to right, transparent, #92400e55, transparent);
+        }
+
+        .stat-pill {
+            background: linear-gradient(150deg, #6b2d0e, #92400e);
+            border: 1px solid #b4530955;
+            border-radius: 8px;
+            color: #fef3c7;
+            padding: 0.45rem 1rem;
+            min-width: 68px;
+            text-align: center;
+        }
+        .stat-pill .s-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.58rem;
+            letter-spacing: 0.13em;
+            color: #fbbf24cc;
+            display: block;
+            text-transform: uppercase;
+        }
+        .stat-pill .s-val {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1.1;
+            display: block;
+        }
+        .stat-pill .s-roll {
+            font-family: 'Crimson Text', serif;
+            font-size: 0.6rem;
+            color: #fbbf2477;
+            display: block;
+            margin-top: 1px;
+        }
+        .stat-pill.sm .s-val { font-size: 1.1rem; }
+
+        .btn-roll {
+            background: linear-gradient(135deg, #92400e 0%, #b45309 45%, #d97706 100%);
+            box-shadow: 0 4px 18px rgba(180,83,9,0.5), inset 0 1px 0 rgba(255,255,255,0.12);
+            transition: filter 0.2s, transform 0.1s, box-shadow 0.2s;
+        }
+        .btn-roll:hover {
+            filter: brightness(1.12);
+            box-shadow: 0 6px 28px rgba(180,83,9,0.65), inset 0 1px 0 rgba(255,255,255,0.12);
+        }
+        .btn-roll:active { transform: scale(0.97); }
+        .btn-roll:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        .btn-copy {
+            background: transparent;
+            border: 1px solid #92400e99;
+            color: #7c2d12;
+            font-weight: 600;
+            transition: background 0.15s, color 0.15s;
+        }
+        .btn-copy:hover { background: #92400e15; }
+        .btn-copy:active { background: #92400e28; }
+
+        .equip-item {
+            padding: 0.55rem 0.75rem 0.55rem 1.85rem;
+            position: relative;
+            border-bottom: 1px solid #92400e1a;
+            font-size: 1.05rem;
+            color: #44403c;
+            line-height: 1.5;
+        }
+        .equip-item:last-child { border-bottom: none; }
+        .equip-item::before {
+            content: '◆';
+            position: absolute;
+            left: 0.55rem;
+            color: #b45309;
+            font-size: 0.5rem;
+            top: 0.8rem;
+        }
+
+        .steed-block {
+            background: linear-gradient(135deg, rgba(146,64,14,0.07), rgba(255,210,100,0.09));
+            border: 1px solid #b4530928;
+            border-radius: 0.5rem;
+            padding: 1rem 1.15rem;
+        }
+
+        select { -webkit-appearance: none; appearance: none; }
+
+        .parchment::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+            opacity: 0.4;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-10 px-4">
+
+    <header class="text-center mb-10 select-none">
+        <p class="font-display text-[0.6rem] tracking-[0.3em] text-amber-500/75 uppercase mb-3">Mythic Bastionland</p>
+        <h1 class="font-display text-4xl sm:text-5xl font-bold text-amber-100 leading-tight">Knight Roller</h1>
+        <div class="divider max-w-[200px] mx-auto mt-5">
+            <span class="text-amber-600/60 text-xs leading-none">✦</span>
+        </div>
+    </header>
+
+    <div class="max-w-lg mx-auto mb-10">
+        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+            <div class="flex-1">
+                <label for="knight-type" class="font-display text-[0.58rem] tracking-[0.22em] text-amber-600/55 uppercase block mb-1.5 pl-0.5">
+                    Knight Type
+                </label>
+                <div class="relative">
+                    <select id="knight-type"
+                        class="w-full bg-stone-800/90 border border-stone-700 text-stone-200 rounded-lg pl-3 pr-8 py-2.5 font-display text-sm focus:outline-none focus:ring-2 focus:ring-amber-700/60 cursor-pointer">
+                    </select>
+                    <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-amber-600/60 text-xs">▾</span>
+                </div>
+            </div>
+            <button id="btn-generate"
+                onclick="generate()"
+                class="btn-roll font-display text-sm tracking-[0.18em] uppercase text-amber-50 px-7 py-2.5 rounded-lg whitespace-nowrap">
+                ⚔&nbsp; Generate Knight
+            </button>
+        </div>
+    </div>
+
+    <div id="result" class="hidden max-w-2xl mx-auto">
+        <div class="parchment rounded-xl relative overflow-hidden">
+            <div class="relative z-10 p-6 sm:p-8">
+
+                <div class="text-center mb-6">
+                    <p id="roll-ref" class="font-display text-[0.58rem] tracking-[0.22em] text-stone-400/65 uppercase mb-2"></p>
+                    <h2 id="knight-title" class="font-display text-3xl sm:text-4xl font-bold text-amber-900 leading-tight"></h2>
+                </div>
+
+                <div class="flex flex-wrap gap-3 justify-center mb-6">
+                    <div class="stat-pill">
+                        <span class="s-label">Vigour</span>
+                        <span class="s-val" id="stat-vig">—</span>
+                        <span class="s-roll" id="roll-vig"></span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="s-label">Clarity</span>
+                        <span class="s-val" id="stat-cla">—</span>
+                        <span class="s-roll" id="roll-cla"></span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="s-label">Spirit</span>
+                        <span class="s-val" id="stat-spi">—</span>
+                        <span class="s-roll" id="roll-spi"></span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="s-label">Guard</span>
+                        <span class="s-val" id="stat-gd">—</span>
+                        <span class="s-roll" id="roll-gd"></span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="s-label">Armor</span>
+                        <span class="s-val" id="stat-armor">—</span>
+                        <span class="s-roll">&nbsp;</span>
+                    </div>
+                </div>
+
+                <div class="divider my-5"><span class="text-amber-800/35 text-xs">✦</span></div>
+
+                <div class="mb-5">
+                    <h3 class="font-display text-[0.6rem] tracking-[0.22em] text-amber-800/55 uppercase mb-3">
+                        Equipment &amp; Possessions
+                    </h3>
+                    <div id="equipment-list" class="rounded-lg overflow-hidden border border-amber-900/10 bg-white/20"></div>
+                </div>
+
+                <div class="divider my-5"><span class="text-amber-800/35 text-xs">✦</span></div>
+
+                <div>
+                    <h3 class="font-display text-[0.6rem] tracking-[0.22em] text-amber-800/55 uppercase mb-3">Steed</h3>
+                    <div id="steed-block" class="steed-block"></div>
+                </div>
+
+                <div class="flex justify-end mt-6 pt-4 border-t border-amber-900/10">
+                    <button id="btn-copy" onclick="copyToClipboard()"
+                        class="btn-copy font-display text-xs tracking-[0.15em] uppercase px-4 py-2 rounded-lg">
+                        Copy to Clipboard
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center mt-14 font-display text-[0.55rem] tracking-[0.25em] text-stone-600/70 uppercase">
+        Mythic Bastionland &mdash; Knight Roller
+    </footer>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// KNIGHTS DATA  (72 knights, from knights.json)
+// ─────────────────────────────────────────────────────────────
+const KNIGHTS_DATA = [
+    {d6_roll:1,d12_roll:1,title:"True Knight",property:["Polished mace (d8 hefty), mail (A1), plate (A1), and helm (A1)","Kite shield (d4, A1) marked with a symbol of the truth (see below)","Petulant steed (VIG 10, CLA 10, SPI 5, 5GD)"]},
+    {d6_roll:1,d12_roll:2,title:"Snare Knight",property:["Handaxe (d6) attached to wildrope (strong rope that blends perfectly into foliage), gambeson (A1)","Companion (see below) (VIG 5, CLA 10, SPI 7, 4GD, partially understands human speech)","Tattered steed (VIG 8, CLA 10, SPI 5, 2GD)"]},
+    {d6_roll:1,d12_roll:3,title:"Tourney Knight",property:["Greatlance (2d10 hefty when mounted, slow on foot) and 2 javelins (d6)","Gambeson (A1), arena plate (A1), fancy helm (A1, see below)","Horned stallion (VIG 12, CLA 10, SPI 5, 4GD, d6 trample)"]},
+    {d6_roll:1,d12_roll:4,title:"Bloody Knight",property:["Longaxe (d10 long), mail (A1), brutal plate (A1 only when Wounded), helm (A1)","Sacks of strong alcohol, to which you're largely resistant (see below, restock each new Season)","Bullish warhorse (VIG 15, CLA 5, SPI 5, 3GD, d6 trample)"]},
+    {d6_roll:1,d12_roll:5,title:"Moss Knight",property:["Branch cudgel (d8 hefty), buckler (d4, A1), mail coif (A1)","Tattoos (see below)","Pale steed (VIG 8, CLA 12, SPI 5, 3GD)"]},
+    {d6_roll:1,d12_roll:6,title:"War Knight",property:["Special polearm (d8, long, see below), gambeson (A1), splint (A1), helm (A1, see below)","Whalebone chess set (and some skill)","Stocky steed (VIG 15, CLA 8, SPI 5, 2GD)"]},
+    {d6_roll:1,d12_roll:7,title:"Willow Knight",property:["Old sword (d8 hefty) and half-shield (A1), gambeson (A1)","Youthful energy (use once only to treat a Mortal Wound as a normal Wound)","Cautious steed (VIG 10, CLA 15, SPI 5, 2GD)"]},
+    {d6_roll:1,d12_roll:8,title:"Gilded Knight",property:["Great mace (d10 long)","Gambeson (A1), gold cloaked plate (A1), gold-masked helm (A1, opponents who know the value of gold have their first ever Attack against you Impaired)","Majestic charger (VIG 12, CLA 9, SPI 12, 4GD, d6 trample)"]},
+    {d6_roll:1,d12_roll:9,title:"Saddle Knight",property:["Beloved steed (VIG 12, CLA 15, SPI 7, 4GD, see below)","Fine saddle and tack (you can never be dismounted)","3 Rider's Axes (d6 +d6 when mounted, can be thrown), mail (A1) and rider's plate (A1 when mounted)"]},
+    {d6_roll:1,d12_roll:10,title:"Riddle Knight",property:["Twisted bow (d6 long), light mail (A1) with embroidered cloak","Moon pendant (grants the wearer a false form under moonlight, see below, rolling each night)","Shadowy horse (VIG 8, CLA 15, SPI 5, 2GD, very quiet)"]},
+    {d6_roll:1,d12_roll:11,title:"Talon Knight",property:["Hookhammer (d8 hefty, +d8 dropping from above), shield-gauntlet (d6, A1), helm (A1)","Loyal bird (VIG 5, CLA 10, SPI 5, 4GD, d4 talons, see below)","Old steed (VIG 8, CLA 8, SPI 7, 2GD)"]},
+    {d6_roll:1,d12_roll:12,title:"Barbed Knight",property:["Jagged spear (d8 hefty, +d8 against a target you have Wounded or Scarred), red cloaked mail (A1)","Hunting bow (d6 long)","Vicious charger (VIG 12, CLA 8, SPI 5, 3GD, d6 trample)"]},
+
+    {d6_roll:2,d12_roll:1,title:"Trail Knight",property:["Crow-beak axe (d8 hefty) and beaten gambeson (A1)","Sanguine lens (traces of blood appear obvious when viewed through this)","Serene steed (VIG 10, CLA 13, SPI 5, 3GD)"]},
+    {d6_roll:2,d12_roll:2,title:"Amber Knight",property:["Ancient greatblade (2d10 slow) and even more ancient mail (A1)","Amber amulet (if placed in a fire, carries its warmth for a whole day)","Loyal steed (VIG 10, CLA 10, SPI 5, 3GD, d6 trample)"]},
+    {d6_roll:2,d12_roll:3,title:"Horde Knight",property:["Blunt sword (d8 hefty), ringed mail (A1)","A taste of home (see below, restock each new Season)","Beastly steed (VIG 15, CLA 7, SPI 5, 3GD, d6 trample)"]},
+    {d6_roll:2,d12_roll:4,title:"Emerald Knight",property:["Branchspear (d8 hefty, when stabbed into a tree it is immovable by anyone but you)","Cloaked mail (A1 in verdant environments only), shield (d4, A1)","Sable steed (VIG 10, CLA 14, SPI 5, 4GD)"]},
+    {d6_roll:2,d12_roll:5,title:"Chain Knight",property:["Pronged mace (d8 hefty)","Oubliette mail (A1, wrapped in a long iron chain)","Tired steed (VIG 10, CLA 12, SPI 3, 3GD)"]},
+    {d6_roll:2,d12_roll:6,title:"Banner Knight",property:["Banner-pike (d10 long, see below, lose d6 SPI if the banner ever falls to the ground in battle)","Spikehammer (d6) and ornate mail (A1).","Fat steed (VIG 10, CLA 8, SPI 5, 3GD, d6 trample)"]},
+    {d6_roll:2,d12_roll:7,title:"Pigeon Knight",property:["Bitterglaive (d10 long, +d8 vs targets within their home)","Tattered mail (A1) with hooded cloak (can be used to vanish into a significantly large crowd)","Grey steed (VIG 7, CLA 8, SPI 5, 2GD, unmatched over long distance)"]},
+    {d6_roll:2,d12_roll:8,title:"Shield Knight",property:["Dull sword (2d6 hefty), tattered gambeson (A1) and cracked shield (d4, A1)","Soothing salve (you prepare enough for one use each day, restores VIG, see below)","Untested steed (VIG 12, CLA 8, SPI 4, 2GD)"]},
+    {d6_roll:2,d12_roll:9,title:"Whip Knight",property:["Spiny mace (d8 hefty) and whip (d6)","Strange herbs (different effect each time, see below. Enough for one dose each day. Effects wear off after an hour, but Virtue Loss remains)","Pampered steed (VIG 10, CLA 8, SPI 5, 2GD)"]},
+    {d6_roll:2,d12_roll:10,title:"Seal Knight",property:["Stout halberd (d10 long), gambeson (A1), siege plate (A1, when the wearer braces against a door it cannot be breached)","3 runic scrolls (see below, can only be read by Seers, who value them greatly)","Dusty steed (VIG 10, CLA 8, SPI 5, 4GD)"]},
+    {d6_roll:2,d12_roll:11,title:"Horn Knight",property:["Antler-halberd (d8 long, +d10 vs horned or antlered opponents) and bow (d6 long)","Wild Horn (see below)","Rusty warhorse (VIG 13, CLA 6, SPI 5, 2GD, d6 trample)"]},
+    {d6_roll:2,d12_roll:12,title:"Dove Knight",property:["Stout blade (2d6 hefty), gambeson (A1), and winged scale (A1, can't fly, but see below)","Bright weeds (create a cool glow when crushed to a powder, restock each new Season)","Mountain steed (VIG 14, CLA 5, SPI 5, 2GD, sure-footed on rocky ground)"]},
+
+    {d6_roll:3,d12_roll:1,title:"Story Knight",property:["Crook-blade (d10 long), mail (A1), bronze-studded brigandine (A1)","Book of stories (something for everyone, see below for a random tale)","Sinister steed (VIG 10, CLA 14, SPI 5, 3GD)"]},
+    {d6_roll:3,d12_roll:2,title:"Turtle Knight",property:["Beakhammer (d6), battered tower shield (d4, A1)","Drinking horn (makes even disgusting liquids taste good, see below)","Squat steed (VIG 14, CLA 5, SPI 6, 2GD)"]},
+    {d6_roll:3,d12_roll:3,title:"Key Knight",property:["Horned axe (d8 hefty), kite shield (A1 d4)","Ring of keys (for any lock there's a 1-in-3 chance you can find a key that fits) and bag of ill-gotten gains (see below)","Jittery steed (VIG 12, CLA 10, SPI 3, 3GD)"]},
+    {d6_roll:3,d12_roll:4,title:"Moat Knight",property:["Spiked flail (d10, long) and barbed mail (A1, anyone trying to grab or hold you takes d6 Damage)","Moat shovel (any hole dug with this immediately begins to fill with water, stopping when full)","Difficult steed (VIG 12, CLA 6, SPI 6, 2GD, see below)"]},
+    {d6_roll:3,d12_roll:5,title:"Boulder Knight",property:["Siege hammer (d10 long), mail (A1), and fancy plate (A1, see below)","Hand-written book “Of Time-Tested Guidance in the Construction and Destruction of Fortresses, Ramparts, and Castles”.","Well-fed steed (VIG 14, CLA 8, SPI 6, 3GD)"]},
+    {d6_roll:3,d12_roll:6,title:"Wandering Knight",property:["Eagle axe (d8 hefty), roundshield (d4, A1), mail shirt (A1)","Scar from a friend betrayed (see below)","Aggressive charger (VIG 14, CLA 5, SPI 6, 2GD, d8 trample)"]},
+    {d6_roll:3,d12_roll:7,title:"Owl Knight",property:["Blade-staff (2d8 long) and ringmail (A1)","Sack of books (1-in-2 chance you have a small snippet of information on any particular topic at hand, otherwise you find a miscellaneous tome, as below)","Peaceful steed (VIG 10, CLA 10, SPI 6, 4GD)"]},
+    {d6_roll:3,d12_roll:8,title:"Hooded Knight",property:["Glaive (d10 long), 3 throwing axes (d6)","Cloak and hood (see below, while fully cloaked and hooded, people will see you in the moment, but have no memory of you once you pass from sight)","Modest steed (VIG 10, CLA 9, SPI 5, 4GD)"]},
+    {d6_roll:3,d12_roll:9,title:"Lance Knight",property:["Lance (d10 long or hefty if mounted), spiked mace (d8 hefty), kite shield (d4, A1)","Mystic sight (you can see something you shouldn't be able to, see below)","Weary charger (VIG 14, CLA 6, SPI 4, 3GD, d6 trample)"]},
+    {d6_roll:3,d12_roll:10,title:"Questing Knight",property:["Ancient sword (see below), kite shield (d4, A1), 3 javelins (d6)","Cold stone (can absorb a single ailment from the wielder before vanishing in a burning light, restock each new Season)","Reckless charger (VIG 14, CLA 6, SPI 6, 1GD, d8 trample)"]},
+    {d6_roll:3,d12_roll:11,title:"Ring Knight",property:["Long mace (d10 long), violet mail (A1)","Pair of rings (see below, can only be put on or removed at sunrise)","Aloof steed (VIG 11, CLA 8, SPI 7, 3GD, leaves no trail)"]},
+    {d6_roll:3,d12_roll:12,title:"Forge Knight",property:["Bolt-guisarme (d10 long in melee or d10 slow ranged), gambeson (A1), scale (A1)","Scars from the forge (see below) and pots of forge dust (spreads irritating gas in the area when broken, Impairing attacks from within. You can make more anywhere with a forge)","Helmed steed (VIG 14, CLA 4, SPI 5, 4GD, d6 trample, A1)"]},
+
+    {d6_roll:4,d12_roll:1,title:"Rune Knight",property:["Pillar of inscribed stone (2d10 slow), gambeson (A1), iron chestplate (A1)","Sealed crystal flask (see below, you know the effect. If smashed, find a new flask at the start of the next Season)","Muscular charger (VIG 13, CLA 8, SPI 5, 3GD, d8 trample)"]},
+    {d6_roll:4,d12_roll:2,title:"Gallows Knight",property:["Neck-catcher (d10 long, Wounded targets are snared securely around the neck, provided they have one), salvaged armour (see below)","Titan beads (3 polished stones. When thrown they transform into a huge boulder mid-air, striking for d10 blast, restock each new Season)","Flea-bitten steed (VIG 9, CLA 7, SPI 4, 3GD)"]},
+    {d6_roll:4,d12_roll:3,title:"Tome Knight",property:["Heavy staff (d10 long), gambeson (A1), brass-studded brigandine (A1)","Perfect recall (you remember everything you have ever experienced perfectly, with a few limitations, see below)","Small steed (VIG 9, CLA 8, SPI 5, 2GD)"]},
+    {d6_roll:4,d12_roll:4,title:"Meteor Knight",property:["Elaborate trident (d10 long, see below), brass mail (A1)","Moon oil (when rubbed on an object you could lift it renders the object weightless until washed with water, restock each new Season)","Limping steed (VIG 12, CLA 8, SPI 5, 4GD, won't be hurried)"]},
+    {d6_roll:4,d12_roll:5,title:"Gazer Knight",property:["Toothed blade (d8 hefty, +d8 against Seers), tapestry cloak (see below) over mail (A1)","Flickerlamp (a warm lantern that casts its shadows toward the nearest Seer)","Blueish steed (VIG 12, CLA 10, SPI 5, 3GD)"]},
+    {d6_roll:4,d12_roll:6,title:"Mule Knight",property:["Weighted longstaff (d10 long), polished chainmail (A1)","3 explosives (d8 blast, see below, restock each new Season)","Tall steed (VIG 14, CLA 7, SPI 6, 2GD)"]},
+    {d6_roll:4,d12_roll:7,title:"Halo Knight",property:["Crescent axe (d8 hefty), ringmail (A1), kite shield (d4, A1)","Mistvial (when broken, thick mist rolls in over the whole Hex for the rest of the Phase. See below for repair requirements)","Wild steed (VIG 15, CLA 5, SPI 7, 3GD, will not be ridden by any but you)"]},
+    {d6_roll:4,d12_roll:8,title:"Iron Knight",property:["Cleavingblade (2d8 long, see below), mail (A1), plate pauldrons (A1)","Inscribed scabbard (shows a different scene each morning, hinting at the nearest Myth)","Dark steed (VIG 11, CLA 7, SPI 6, 3GD)"]},
+    {d6_roll:4,d12_roll:9,title:"Mirror Knight",property:["Hook-axe (d8 hefty), 3 throwing axes (d6), and round shield (d4, A1)","Hushingbell (those who hear the bell hear nothing else)","Faded steed (VIG 9, CLA 8, SPI 5, 3GD, you have memories together, see below)"]},
+    {d6_roll:4,d12_roll:10,title:"Dusk Knight",property:["Longhammer (d10 long), 3 javelins (d6)","Pouch of wolfnuts (repellent to canines), poem on tattered parchment (see below)","Auburn steed (VIG 12, CLA 8, SPI 6, 2GD)"]},
+    {d6_roll:4,d12_roll:11,title:"Coin Knight",property:["Morningstar (d8 hefty), roundshield (d4, A1), gambeson (A1), stone-studded brigandine (A1)","Jaunty flute (can only play a certain type of music, see below)","Arctic steed (VIG 14, CLA 8, SPI 7, 3GD, long coat turns white in winter)"]},
+    {d6_roll:4,d12_roll:12,title:"Mock Knight",property:["War flail (d10 long)","Unnatural body (see below), concealed beneath plate suit (A1), hood, and clothes","Well-groomed steed (VIG 12, CLA 8, SPI 6, 2GD, a real horse)"]},
+
+    {d6_roll:5,d12_roll:1,title:"Mask Knight",property:["Splittingaxe (d10 long), mail (A1) with masked helm (A1, see below)","Star ink (writing only shows under starlight at night) and parchment","Silver steed (VIG 12, CLA 8, SPI 5, 4GD)"]},
+    {d6_roll:5,d12_roll:2,title:"Bone Knight",property:["Needledagger (d6, +d6 against armoured targets) and jagged buckler (d4, A1)","Box of bones (see below)","Marsh steed (VIG 12, CLA 8, SPI 5, 3GD, moves effortlessly on bog and marsh)"]},
+    {d6_roll:5,d12_roll:3,title:"Salt Knight",property:["Spined mace (d8 hefty), javelin (d6), coraline mail (A1)","Everflask (contains an endless supply of fresh water, see below)","Scaled steed (VIG 12, CLA 8, SPI 5, 3GD)"]},
+    {d6_roll:5,d12_roll:4,title:"Violet Knight",property:["Grand mace (d10 long), mail (A1), reflective scale (A1)","Flattering handmirror (shows the viewer's ideal vision of themselves)","Nameless steed (VIG 12, CLA 8, SPI 4, 1GD, see below)"]},
+    {d6_roll:5,d12_roll:5,title:"Cosmic Knight",property:["Strange crossbow (see below)","Echostone (can record and repeat one spoken phrase)","Boneless steed (VIG 10, CLA 8, SPI 5, 3GD, can squeeze through any gap as large as its head)"]},
+    {d6_roll:5,d12_roll:6,title:"Temple Knight",property:["Spear (d8 hefty), white cloak, broadshield (d4, A1)","Mummified snake (Reptiles will not attack anyone holding it. The snake speaks to your mind directly, see below)","Moorland steed (VIG 11, CLA 9, SPI 6, 3GD, faint smell of heather)"]},
+    {d6_roll:5,d12_roll:7,title:"Fox Knight",property:["Jagged blade (d8 hefty), buckler (d4, A1), foxhelm (A1), hidden blade (d6, see below)","Sealing wax (can render any container watertight and airtight, restock each new Season)","Tunnel steed (VIG 10, CLA 10, SPI 5, 2GD, can see perfectly in the dark)"]},
+    {d6_roll:5,d12_roll:8,title:"A defeated Knight",property:["Hooked blade (d8 hefty), patchwork mail (A1, see below), patterned cloak","Blinding bracelet (anybody wearing the bracelet is blind until they take it off)","Tempestuous steed (VIG 12, CLA 8, SPI 7, 4GD, dances joyfully in rain)"]},
+    {d6_roll:5,d12_roll:9,title:"Magpie Knight",property:["Heavy cudgel (d8 hefty), 3 javelins (d6)","Twofold pouch (items you place in the pouch can only be retrieved by you) containing a memento (see below)","Ironclad steed (VIG 13, CLA 5, SPI 5, 2GD, A1, d6 trample)"]},
+    {d6_roll:5,d12_roll:10,title:"Glorious Knight",property:["War sickle (d8 hefty), gambeson (A1), carved plate (A1)","Sack of history tomes, treasured reliquary (see below)","Bearded steed (VIG 12, CLA 8, SPI 6, 3GD)"]},
+    {d6_roll:5,d12_roll:11,title:"Vulture Knight",property:["Black axe (d10 long, +d10 vs wounded targets), sinister mail (A1, see below)","Spidernip nuts (acts as a pleasing stimulant for insects and arachnids when ground to a powder, restock each new Season)","Bright-eyed steed (VIG 12, CLA 9, SPI 5, 2GD)"]},
+    {d6_roll:5,d12_roll:12,title:"Free Knight",property:["Hooked flail (d8 hefty), hexshield (d4, A1, see below)","Tempest chest (when empty, it can draw a storm within, restoring calm weather. If opened when full the storm is released)","Grassy steed (VIG 11, CLA 8, SPI 5, 2GD, blends into long grass when sitting)"]},
+
+    {d6_roll:6,d12_roll:1,title:"Silk Knight",property:["Delicate halberd (d10 long), woven coat armour (A1, no protection against fire)","Intricate brass puzzle (compelling but impossible)","Young steed (VIG 9, CLA 8, SPI 6, 1GD, see below)"]},
+    {d6_roll:6,d12_roll:2,title:"Tiger Knight",property:["Fang blades (d6, or d8 each when wielded as a pair), knotted coat (A1)","3 phoenix feathers (erupts in flame when they touch the ground, d8 blast, restock each new Season)","Tattooed steed (VIG 12, CLA 9, SPI 5, 5GD, see below)"]},
+    {d6_roll:6,d12_roll:3,title:"Leaf Knight",property:["Hooked club (d8 hefty), verdant leather (A1 while within foliage), useful stick (see below)","Murmur box (creates the illusion of indistinct conversation when open)","Patchy steed (VIG 12, CLA 5, SPI 5, 3GD)"]},
+    {d6_roll:6,d12_roll:4,title:"Glass Knight",property:["Two-pronged pike (d10 long), painted mail (A1, see below)","Witching needle (a six-inch spike, can be stuck into any material, and cannot be removed by anybody but you or a Seer)","Chestnut steed (VIG 11, CLA 8, SPI 6, 3GD, hated by spiders and hates them back)"]},
+    {d6_roll:6,d12_roll:5,title:"Hive Knight",property:["Rootbow (d6 long), countless daggers (d6)","Tidal resin (when burned, all nearby water becomes still and solid for a while, restock each new Season)","Hooded steed (VIG 11, CLA 10, SPI 5, 3GD)"]},
+    {d6_roll:6,d12_roll:6,title:"Ghoul Knight",property:["Bearded axe (d10 long), dusty mail (A1)","Cleaner salt (renders even the most rotten food safe and delicious, restock each new Season), animal miniature (see below)","Faithful steed (VIG 12, CLA 8, SPI 5, 3GD, will never abandon you)"]},
+    {d6_roll:6,d12_roll:7,title:"Weaver Knight",property:["Two-headed axe (d8 hefty), bronze buckler (d4, A1), thrown weapon (d6, see below)","Hushcloth (items fully wrapped in this cloth create no noise)","Orchard steed (VIG 12, CLA 9, SPI 5, 1GD, can sniff out fruit)"]},
+    {d6_roll:6,d12_roll:8,title:"Thunder Knight",property:["Forked spear (d8 hefty), oakshield (d4, A1)","Caged bug (VIG 2, CLA 6, SPI 3, 5GD, see below)","Overfed steed (VIG 12, CLA 6, SPI 5, 2GD, d6 trample)"]},
+    {d6_roll:6,d12_roll:9,title:"Dust Knight",property:["Old hammer (d8), inscribed shield (d4, A1)","Beckoning net (fish wilfully swim into this fishing net), preserved fish (see below, restock each new Season)","Spotted steed (VIG 12, CLA 9, SPI 5, 3GD, hated by other horses)"]},
+    {d6_roll:6,d12_roll:10,title:"Fanged Knight",property:["Forked blade (d8 hefty), chain mail (A1), shell plates (A1)","Ancient scroll (has references to places in this Realm, but outdated, see below)","Noble steed (VIG 12, CLA 5, SPI 7, 4GD)"]},
+    {d6_roll:6,d12_roll:11,title:"Pearl Knight",property:["Seablade (2d8 long, see below), glossy mail (A1), demi-plate (A1)","Salincense (smoke from this candle causes plants to wither and die in seconds)","Rose steed (VIG 12, CLA 9, SPI 5, 3GD)"]},
+    {d6_roll:6,d12_roll:12,title:"Rat Knight",property:["Pole sickle (d10 long), 3 darts (d6), modified gambeson (A1, see below)","Listening horn (when placed against a wall, hear everything from the other side in perfect clarity)","Matted steed (VIG 12, CLA 8, SPI 5, 3GD)"]},
+];
+
+// ─────────────────────────────────────────────────────────────
+// DICE
+// ─────────────────────────────────────────────────────────────
+const dice = {
+    d6:  () => Math.floor(Math.random() * 6)  + 1,
+    d12: () => Math.floor(Math.random() * 12) + 1,
+};
+
+// ─────────────────────────────────────────────────────────────
+// KNIGHT TYPES  (ordered array; first with default:true is pre-selected)
+// ─────────────────────────────────────────────────────────────
+const KNIGHT_TYPES = [
+    {
+        key: 'wanderer',
+        label: 'Wanderer - Young Knight',
+        data: KNIGHTS_DATA,
+        rollVirtues() {
+            const v1 = dice.d12(), v2 = dice.d6();
+            const c1 = dice.d12(), c2 = dice.d6();
+            const s1 = dice.d12(), s2 = dice.d6();
+            return {
+                vig: v1 + v2, vigStr: `${v1} + ${v2}`,
+                cla: c1 + c2, claStr: `${c1} + ${c2}`,
+                spi: s1 + s2, spiStr: `${s1} + ${s2}`,
+            };
+        },
+        rollGuard() {
+            const d1 = dice.d6();
+            return { total: d1, str: `${d1}` };
+        },
+        selectKnight() { return this.data[Math.floor(Math.random() * this.data.length)]; },
+    },
+    {
+        key: 'courtier',
+        label: 'Courtier - Mature Knight',
+        default: true,
+        data: KNIGHTS_DATA,
+        rollVirtues() {
+            const v = dice.d12(), c = dice.d12(), s = dice.d12();
+            return {
+                vig: v + 6, vigStr: `${v} + 6`,
+                cla: c + 6, claStr: `${c} + 6`,
+                spi: s + 6, spiStr: `${s} + 6`,
+            };
+        },
+        rollGuard() {
+            const d1 = dice.d6(), d2 = dice.d6();
+            return { total: d1 + d2, str: `${d1} + ${d2}` };
+        },
+        selectKnight() { return this.data[Math.floor(Math.random() * this.data.length)]; },
+    },
+    {
+        key: 'ruler',
+        label: 'Ruler - Mature Knight',
+        data: KNIGHTS_DATA,
+        rollVirtues() {
+            const v = dice.d12(), c = dice.d12(), s = dice.d12();
+            return {
+                vig: v + 6, vigStr: `${v} + 6`,
+                cla: c + 6, claStr: `${c} + 6`,
+                spi: s + 6, spiStr: `${s} + 6`,
+            };
+        },
+        rollGuard() {
+            const d1 = dice.d6();
+            return { total: d1 + 6, str: `${d1} + 6` };
+        },
+        selectKnight() { return this.data[Math.floor(Math.random() * this.data.length)]; },
+    },
+];
+
+// ─────────────────────────────────────────────────────────────
+// ARMOR PARSING
+// ─────────────────────────────────────────────────────────────
+function parseKnightArmor(equipmentItems) {
+    let total = 0;
+    for (const item of equipmentItems) {
+        const matches = item.match(/\bA(\d+)\b/g) || [];
+        for (const m of matches) total += parseInt(m.slice(1), 10);
+    }
+    return Math.min(total, 4);
+}
+
+// ─────────────────────────────────────────────────────────────
+// STEED UTILITIES
+// ─────────────────────────────────────────────────────────────
+const STEED_KEYWORDS = /\b(steed|charger|stallion|warhorse|horse)\b/i;
+
+function findSteedIndex(properties) {
+    const idx = properties.findIndex(p => STEED_KEYWORDS.test(p));
+    if (idx !== -1) return idx;
+    return properties.findIndex(p => /VIG \d+, CLA \d+, SPI \d+/.test(p));
+}
+
+function parseSteedStats(text) {
+    const m = text.match(/^(.+?)\s*\(VIG (\d+), CLA (\d+), SPI (\d+), (\d+)GD([^)]*)\)/);
+    if (!m) return null;
+    const rawTraits = m[6] ? m[6].replace(/^,\s*/, '').trim() : '';
+
+    const trampleMatch = rawTraits.match(/d(\d+)\s*trample/i);
+    const trample = trampleMatch ? `d${trampleMatch[1]}` : null;
+
+    const armorMatch = rawTraits.match(/\bA(\d+)\b/);
+    const armor = armorMatch ? parseInt(armorMatch[1], 10) : 0;
+
+    const remaining = rawTraits
+        .split(',')
+        .map(s => s.trim())
+        .filter(s => s && !/^d\d+\s*trample$/i.test(s) && !/^A\d+$/.test(s))
+        .join(', ');
+
+    return {
+        name:    m[1].trim(),
+        vig:     +m[2],
+        cla:     +m[3],
+        spi:     +m[4],
+        gd:      +m[5],
+        trample,
+        armor,
+        traits:  remaining,
+    };
+}
+
+// ─────────────────────────────────────────────────────────────
+// HTML HELPERS
+// ─────────────────────────────────────────────────────────────
+function esc(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function miniStatPill(label, value) {
+    return `<div class="stat-pill sm">
+        <span class="s-label">${label}</span>
+        <span class="s-val">${value}</span>
+    </div>`;
+}
+
+function fixText(str) {
+    return str.replace(/see below/gi, 'see rulebook');
+}
+
+// ─────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────
+let lastGenerated = null;
+
+// ─────────────────────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────────────────────
+function renderKnight({ knight, virtues, guard, equipment, steedText, steed, armorVal }) {
+    document.getElementById('knight-title').textContent = knight.title;
+    document.getElementById('roll-ref').textContent =
+        `d6 : ${knight.d6_roll} · d12 : ${knight.d12_roll}`;
+
+    document.getElementById('stat-vig').textContent   = virtues.vig;
+    document.getElementById('stat-cla').textContent   = virtues.cla;
+    document.getElementById('stat-spi').textContent   = virtues.spi;
+    document.getElementById('stat-gd').textContent    = guard.total;
+    document.getElementById('stat-armor').textContent = `A${armorVal}`;
+
+    document.getElementById('roll-vig').textContent = virtues.vigStr;
+    document.getElementById('roll-cla').textContent = virtues.claStr;
+    document.getElementById('roll-spi').textContent = virtues.spiStr;
+    document.getElementById('roll-gd').textContent  = guard.str;
+
+    document.getElementById('equipment-list').innerHTML =
+        equipment.map(item => `<div class="equip-item">${esc(fixText(item))}</div>`).join('');
+
+    const steedEl = document.getElementById('steed-block');
+    if (steedText) {
+        if (steed) {
+            const pills = [
+                miniStatPill('VIG',   steed.vig),
+                miniStatPill('CLA',   steed.cla),
+                miniStatPill('SPI',   steed.spi),
+                miniStatPill('Guard', steed.gd),
+                steed.trample ? miniStatPill('Trample', steed.trample) : '',
+                steed.armor   ? miniStatPill('Armor',   `A${steed.armor}`) : '',
+            ].join('');
+            steedEl.innerHTML = `
+                <p class="font-display text-amber-900 font-semibold text-lg mb-3">${esc(steed.name)}</p>
+                <div class="flex flex-wrap gap-2 mb-2">${pills}</div>
+                ${steed.traits
+                    ? `<p class="text-stone-500 text-sm italic mt-2">${esc(fixText(steed.traits))}</p>`
+                    : ''}`;
+        } else {
+            steedEl.innerHTML = `<p class="text-stone-700 text-base">${esc(fixText(steedText))}</p>`;
+        }
+    } else {
+        steedEl.innerHTML = `<p class="text-stone-400 italic text-sm">No steed listed.</p>`;
+    }
+
+    const result    = document.getElementById('result');
+    const parchment = result.querySelector('.parchment');
+    result.classList.remove('hidden');
+    parchment.classList.remove('fade-up');
+    void parchment.offsetWidth;
+    parchment.classList.add('fade-up');
+    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ─────────────────────────────────────────────────────────────
+// COPY TO CLIPBOARD
+// ─────────────────────────────────────────────────────────────
+function copyToClipboard() {
+    if (!lastGenerated) return;
+    const { knight, virtues, guard, typeLabel, armorVal, equipment } = lastGenerated;
+
+    const lines = [];
+    lines.push(`${knight.title}  [${typeLabel}]`);
+    lines.push('');
+    lines.push(`Vigour:   ${virtues.vig}`);
+    lines.push(`Clarity:  ${virtues.cla}`);
+    lines.push(`Spirit:   ${virtues.spi}`);
+    lines.push(`Guard:    ${guard.total}`);
+    lines.push(`Armor:    A${armorVal}`);
+    lines.push('');
+    equipment
+        .filter(item => /\bd\d+/.test(item))
+        .forEach(item => lines.push(`• ${fixText(item)}`));
+
+    navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        const btn = document.getElementById('btn-copy');
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = orig; }, 2000);
+    });
+}
+
+// ─────────────────────────────────────────────────────────────
+// GENERATE
+// ─────────────────────────────────────────────────────────────
+function generate() {
+    const typeKey = document.getElementById('knight-type').value;
+    const type    = KNIGHT_TYPES.find(t => t.key === typeKey);
+    if (!type) return;
+
+    const virtues   = type.rollVirtues();
+    const guard     = type.rollGuard();
+    const knight    = type.selectKnight();
+
+    const steedIdx  = findSteedIndex(knight.property);
+    const equipment = knight.property.filter((_, i) => i !== steedIdx);
+    const steedText = steedIdx !== -1 ? knight.property[steedIdx] : null;
+    const steed     = steedText ? parseSteedStats(steedText) : null;
+    const armorVal  = parseKnightArmor(equipment);
+
+    lastGenerated = { knight, virtues, guard, typeLabel: type.label, armorVal, steed, steedText, equipment };
+    renderKnight(lastGenerated);
+}
+
+// ─────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────
+(function init() {
+    const select = document.getElementById('knight-type');
+    KNIGHT_TYPES.forEach(type => {
+        const opt = document.createElement('option');
+        opt.value       = type.key;
+        opt.textContent = type.label;
+        if (type.default) opt.selected = true;
+        select.appendChild(opt);
+    });
+})();
+</script>
+</body>
+</html>
