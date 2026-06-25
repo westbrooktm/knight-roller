@@ -376,6 +376,47 @@ const KNIGHT_TYPES = [
         },
         selectKnight() { return this.data[Math.floor(Math.random() * this.data.length)]; },
     },
+    {
+        key: 'squire',
+        label: 'Squire',
+        rollVirtues() {
+            const v1 = dice.d6(), v2 = dice.d6();
+            const c1 = dice.d6(), c2 = dice.d6();
+            const s1 = dice.d6(), s2 = dice.d6();
+            return {
+                vig: v1 + v2, vigStr: `${v1} + ${v2}`,
+                cla: c1 + c2, claStr: `${c1} + ${c2}`,
+                spi: s1 + s2, spiStr: `${s1} + ${s2}`,
+            };
+        },
+        rollGuard() {
+            return { total: 1, str: "1" };
+        },
+        selectKnight() {
+            const weapons = [
+                "Cudgel (d8 hefty)",
+                "Axe (d8 hefty)",
+                "Hatchet (d6)",
+                "Shortbow (d6 long)",
+                "Shield (d4, A1)",
+                "Three Javelins (d6)"
+            ];
+            
+            // Roll 1d6 to pick the weapon (dice.d6() returns 1-6)
+            const wpnRoll = dice.d6(); 
+            
+            return {
+                d6_roll: wpnRoll,
+                d12_roll: "-", // No d12 roll for Squires
+                title: "Squire",
+                property: [
+                    weapons[wpnRoll - 1],
+                    // Your existing Steed parser will automatically catch this string formatting
+                    "Pony (VIG 7, CLA 7, SPI 2, 2GD)" 
+                ]
+            };
+        }
+    }
 ];
 
 // ─────────────────────────────────────────────────────────────
